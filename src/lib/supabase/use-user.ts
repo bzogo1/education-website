@@ -13,7 +13,7 @@ export interface Viewer {
 }
 
 function nameFromUser(user: User | null): { displayName: string; username: string | null } {
-  if (!user) return { displayName: 'Guest', username: null };
+  if (!user) return { displayName: 'Student', username: null };
   const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
   const first = typeof meta.first_name === 'string' ? meta.first_name : '';
   const last = typeof meta.last_name === 'string' ? meta.last_name : '';

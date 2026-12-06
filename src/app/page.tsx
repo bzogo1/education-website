@@ -1,36 +1,28 @@
-import type { Metadata } from 'next';
-import Navbar from '@/components/Navbar';
-import Hero from '@/components/Hero';
-import Features1 from '@/components/Features1';
-import Features2 from '@/components/Features2';
-import FeaturesDiagonal from '@/components/FeaturesDiagonal';
-import Brands from '@/components/Brands';
-import Gallery from '@/components/Gallery';
-import Testimonials from '@/components/Testimonials';
-import Pattern from '@/components/ui/v-accordion-11';
-import CtaBottom from '@/components/CtaBottom';
-import Footer from '@/components/Footer';
-import ScrollUpButton from '@/components/ScrollUpButton';
+import type { Metadata } from "next";
+import { SiteHeader } from "@/components/writemate/site-header";
+import { SiteFooter } from "@/components/writemate/site-footer";
+import { Hero, TrustedBy } from "@/components/writemate/hero";
+import { Features, UseCases, PricingCards, Testimonials, Faq, CtaBottom } from "@/components/writemate/sections";
 
 export const metadata: Metadata = {
-  title: { absolute: 'Tailcast' },
+  title: "WriteMate AI - Content Creation at Its Best",
+  description:
+    "Supercharge your content creation with AI-driven design, copy, images, and SEO optimization. Edit visually, publish, or export clean HTML/CSS.",
 };
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <>
-      <Navbar />
+    <div className="antialiased bg-theme-dark">
+      <SiteHeader />
       <Hero />
-      <Features1 />
-      <Features2 />
-      <FeaturesDiagonal />
-      <Brands />
-      <Gallery />
+      <TrustedBy />
+      <Features />
+      <UseCases />
+      <PricingCards />
       <Testimonials />
-      <Pattern />
+      <Faq />
       <CtaBottom />
-      <Footer />
-      <ScrollUpButton />
-    </>
+      <SiteFooter />
+    </div>
   );
 }

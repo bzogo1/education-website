@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { compileProjectIndexHtml } from '@/lib/site/compile';
 import { SITE_COLUMNS, projectSlug, rowToProject, type SiteRow } from '@/lib/site/db';
-import { newId, slugify, uniqueSlug } from '@/lib/site/project';
+import { slugify, uniqueSlug } from '@/lib/site/project';
 import type { SiteProject } from '@/lib/site/types';
 import {
   appOrigin,
@@ -25,15 +25,6 @@ function validProject(value: unknown): value is SiteProject {
     Array.isArray(project.pages) &&
     project.pages.length > 0
   );
-}
-
-function guestHandle(project: SiteProject): string {
-  const existing = project.handle ?? '';
-  if (/^guest-[a-z0-9]{6,12}$/.test(existing)) return existing;
-  return `guest-${newId()
-    .replace(/[^a-z0-9]/gi, '')
-    .slice(0, 8)
-    .toLowerCase()}`;
 }
 
 async function fallbackToStorage(
@@ -96,11 +87,12 @@ export async function POST(request: NextRequest) {
   }
   const project = body.project;
   const user = await getUserFromRequest(request);
+  if (!user) {
+    return NextResponse.json({ error: 'Sign in to publish.' }, { status: 401 });
+  }
 
   const handle = (
-    user
-      ? ((await getUsername(admin, user.id)) ?? slugify(user.email?.split('@')[0] ?? 'student'))
-      : guestHandle(project)
+    (await getUsername(admin, user.id)) ?? slugify(user.email?.split('@')[0] ?? 'student')
   ).replace(/[^a-z0-9_-]/gi, '');
   const origin = appOrigin(request);
 
@@ -117,7 +109,7 @@ export async function POST(request: NextRequest) {
 
   if (existing) {
     const row = existing as { user_id: string | null; slug: string; published_at: string | null };
-    if (row.user_id && row.user_id !== user?.id) {
+    if (row.user_id && row.user_id !== user.id) {
       return NextResponse.json({ error: 'This site belongs to another account.' }, { status: 403 });
     }
   }
@@ -137,7 +129,7 @@ export async function POST(request: NextRequest) {
 
   const { error } = await admin.from('sites').upsert({
     id: project.id,
-    user_id: user?.id ?? null,
+    user_id: user.id,
     owner_username: handle,
     title: project.title,
     description: project.description ?? null,
